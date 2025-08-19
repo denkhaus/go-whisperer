@@ -1,0 +1,78 @@
+# .goreleaser.yml
+# Version 2 configuration for GoReleaser.
+# See: https://goreleaser.com/customization/
+version: 1
+
+project_name: go-whisperer
+
+# The before hook is run before any of the other steps.
+# It's a great place to run go mod tidy and other housekeeping tasks.
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - # The main Go file to build.
+    main: .
+    # The binary name.
+    binary: go-whisperer
+    # GOOS and GOARCH to build for.
+    goos:
+      - windows
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    # CGo is required for robotgo, so we enable it here.
+    env:
+      - CGO_ENABLED=1
+    # LDFlags to inject version information into the binary.
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+
+# Archives section defines how the binaries are packaged.
+archives:
+  - # The format of the archive.
+    format: tar.gz
+    # Replacements for GOOS and GOARCH in the archive name.
+    format_overrides:
+      - goos: windows
+        format: zip
+    # Files to include in the archive. It's good practice to include the license.
+    files:
+      - README.md
+      - LICENSE.md
+
+# Checksums of the artifacts.
+checksum:
+  name_template: "checksums.txt"
+
+# Snapshot configuration for testing the release process.
+snapshot:
+  name_template: "{{ .Tag }}-next"
+
+# Changelog generation.
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+# The release section defines how to publish the release to GitHub.
+release:
+  # The name of the release.
+  name_template: "{{.ProjectName}} v{{.Version}}"
+  # If set to true, it will not auto-publish the release.
+  draft: false
+  # If set to true, it will be a pre-release.
+  prerelease: auto
+  # Enables discussions in a category of your choice.
+  discussion_category_name: Announcements
+  # A header for the release notes.
+  header: |
+    ## Go Whisperer v{{.Version}}
+
+    **Important Note:** This application requires `SoX` (Sound eXchange) to be installed on your system for audio recording. Please install it from [here](https://sox.sourceforge.io/).
